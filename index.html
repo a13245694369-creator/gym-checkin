@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>健身打卡</title>
+<title>Gym</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap">
 <style>
 /* VOICE: 轻快、得意，像网易云年度报告那种被夸的感觉
@@ -57,6 +57,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 const $=s=>document.querySelector(s);
 let state=JSON.parse($('#st').textContent);
 let saved=new Set(state.days);
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const pad=n=>String(n).padStart(2,'0');
 const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
 const now=new Date();
@@ -73,26 +74,25 @@ function render(){
   let cnt=0,cells='';
   for(let i=0;i<first;i++)cells+='<div></div>';
   for(let d=1;d<=total;d++){const k=key(vy,vm,d),on=saved.has(k);if(on)cnt++;
-    const fut=k>todayK;cells+=`<button class="d${on?' on':''}${k===todayK?' today':''}${fut?' future':''}" data-k="${k}" ${fut?'disabled':''} aria-pressed="${on}" aria-label="${vm+1}月${d}日">${d}</button>`}
+    const fut=k>todayK;cells+=`<button class="d${on?' on':''}${k===todayK?' today':''}${fut?' future':''}" data-k="${k}" ${fut?'disabled':''} aria-pressed="${on}" aria-label="${MON[vm]} ${d}">${d}</button>`}
   const isNow=vy===now.getFullYear()&&vm===now.getMonth();
   const prevTotal=new Date(vy,vm,0).getDate();let prev=0;
   for(let d=1;d<=prevTotal;d++)if(saved.has(key(vm?vy:vy-1,vm?vm-1:11,d)))prev++;
   const diff=cnt-prev;
   const doneToday=saved.has(todayK);
   $('#app').innerHTML=`
-  <div class="nav"><button id="pv" aria-label="上个月">◀</button><h1>${vy}年${vm+1}月</h1><button id="nx" aria-label="下个月" ${isNow?'disabled':''}>▶</button></div>
+  <div class="nav"><button id="pv" aria-label="Previous month">◀</button><h1>${MON[vm]} ${vy}</h1><button id="nx" aria-label="Next month" ${isNow?'disabled':''}>▶</button></div>
   <div class="card">
-    <div class="big"><b class="num">${cnt}</b><span>天</span></div>
-    <p class="sub">已练 ${cnt}/${total} 天</p>
+    <div class="big"><b class="num">${cnt}</b><span>${cnt===1?'day':'days'}</span></div>
+    <p class="sub">${cnt} / ${total} days</p>
     <div class="grid">${cells}</div>
-    <div class="wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+    <div class="wk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
     <div class="stats">
-      <div><b class="num">${streak()}</b><small>连续打卡天数</small></div>
-      <div><b class="num">${diff>0?'+':''}${diff}</b><small>比上个月</small></div>
+      <div><b class="num">${streak()}</b><small>Day streak</small></div>
+      <div><b class="num">${diff>0?'+':''}${diff}</b><small>vs last month</small></div>
     </div>
-    ${isNow?`<button class="go${doneToday?' done':''}" id="go">${doneToday?'今天已打卡 ✓':'今天去练了，打卡！'}</button>`:''}
-  </div>
-  <p class="hint">点日期可以补卡或取消 · 记录存在这个浏览器里</p>`;
+    ${isNow?`<button class="go${doneToday?' done':''}" id="go">${doneToday?'Done today ✓':'Check in today'}</button>`:''}
+  </div>`;
   $('#pv').onclick=()=>{vm--;if(vm<0){vm=11;vy--}render()};
   $('#nx').onclick=()=>{vm++;if(vm>11){vm=0;vy++}render()};
   const g=$('#go');if(g)g.onclick=()=>toggle(todayK);
