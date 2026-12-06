@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gym</title>
+<title>Workout</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap">
 <style>
 /* VOICE: 轻快、得意，像网易云年度报告那种被夸的感觉
@@ -83,15 +83,15 @@ function render(){
   $('#app').innerHTML=`
   <div class="nav"><button id="pv" aria-label="Previous month">◀</button><h1>${MON[vm]} ${vy}</h1><button id="nx" aria-label="Next month" ${isNow?'disabled':''}>▶</button></div>
   <div class="card">
-    <div class="big"><b class="num">${cnt}</b><span>${cnt===1?'day':'days'}</span></div>
+    <div class="big"><b class="num">${cnt}</b><span>${cnt===1?'workout':'workouts'}</span></div>
     <p class="sub">${cnt} / ${total} days</p>
     <div class="grid">${cells}</div>
     <div class="wk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
     <div class="stats">
-      <div><b class="num">${streak()}</b><small>Day streak</small></div>
+      <div><b class="num">${streak()}</b><small>Workout streak</small></div>
       <div><b class="num">${diff>0?'+':''}${diff}</b><small>vs last month</small></div>
     </div>
-    ${isNow?`<button class="go${doneToday?' done':''}" id="go">${doneToday?'Done today ✓':'Check in today'}</button>`:''}
+    ${isNow?`<button class="go${doneToday?' done':''}" id="go">${doneToday?'Worked out today ✓':'Log today’s workout'}</button>`:''}
   </div>`;
   $('#pv').onclick=()=>{vm--;if(vm<0){vm=11;vy--}render()};
   $('#nx').onclick=()=>{vm++;if(vm>11){vm=0;vy++}render()};
