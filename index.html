@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>健身打卡</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&display=swap">
+<style>
+/* VOICE: 轻快、得意，像网易云年度报告那种被夸的感觉
+   IDEA: 健身房门口的打卡墙，每天一颗红点
+   PICTURE: 一整月的圆点日历，点亮的就是去过的那天
+   COLOUR: 白底 / 夜里深墨底，珊瑚红渐变圆点，淡粉做今天
+   TYPE: Red Hat Display 数字 + 系统中文，LAYOUT: 单列，手机优先 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f9,#121218);--card:light-dark(#fff,#1d1d26);--ink:light-dark(#1f2433,#eef0f6);--mute:light-dark(#9aa0ad,#7d8292);--red:#ff3b3b;--red2:#ff7a7a;--pink:light-dark(#ffe1e1,#4a2228)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip}
+.num{font-family:"Red Hat Display",-apple-system,sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 18px}
+.nav button{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);border-radius:50%}
+.nav button:disabled{opacity:.25}
+.nav h1{margin:0;font-size:20px}
+.hero{text-align:center;margin-bottom:18px}
+.badge{display:inline-block;padding:6px 16px;border-radius:999px;background:linear-gradient(135deg,var(--red),#ff6aa2);color:#fff;font-weight:700;font-size:15px}
+.tag{margin:10px 0 0;color:var(--mute);font-size:15px}
+.card{background:var(--card);border-radius:24px;padding:22px 18px 20px;box-shadow:0 6px 24px light-dark(#0000000d,#0006)}
+.big{display:flex;align-items:baseline;justify-content:flex-end;gap:4px;margin:0 6px}
+.big b{font-size:clamp(64px,22vw,96px);line-height:1}
+.big span{font-size:22px;font-weight:700}
+.sub{text-align:right;margin:2px 6px 18px;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.d{aspect-ratio:1;border-radius:50%;border:2px dashed light-dark(#e1e3ea,#33343f);background:none;display:grid;place-items:center;font-size:clamp(14px,4.4vw,19px);color:var(--mute);transition:transform .15s}
+.d.on{border:0;background:linear-gradient(180deg,var(--red),var(--red2));color:#fff;font-weight:700}
+.d.today:not(.on){border:0;background:var(--pink);color:var(--red);font-weight:700}
+.d:active{transform:scale(.9)}
+.d.future{opacity:.35;cursor:default}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;text-align:center;color:var(--mute);font-size:13px;margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:22px;border-top:1px solid light-dark(#eee,#2a2b35);padding-top:18px;text-align:center}
+.stats div+div{border-left:1px solid light-dark(#eee,#2a2b35)}
+.stats b{display:block;font-size:34px;line-height:1.1}
+.stats small{color:var(--red);font-weight:700;font-size:14px}
+.go{display:block;width:100%;margin-top:18px;height:56px;border:0;border-radius:18px;background:var(--ink);color:var(--bg);font-size:17px;font-weight:700}
+.go.done{background:var(--pink);color:var(--red)}
+.hint{text-align:center;color:var(--mute);font-size:13px;margin-top:12px}
+</style>
+<div class="wrap" id="app"></div>
+<script type="application/json" id="st">{"days":["2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06"]}</script>
+<script id="js">
+{
+const $=s=>document.querySelector(s);
+let state=JSON.parse($('#st').textContent);
+let saved=new Set(state.days);
+const pad=n=>String(n).padStart(2,'0');
+const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const now=new Date();
+const todayK=key(now.getFullYear(),now.getMonth(),now.getDate());
+let vy=now.getFullYear(),vm=now.getMonth();
+try{const ls=localStorage.getItem('gymDays');if(ls)saved=new Set(JSON.parse(ls));else localStorage.setItem('gymDays',JSON.stringify([...saved]))}catch(e){}
+
+function streak(){let n=0;const d=new Date(now);if(!saved.has(todayK))d.setDate(d.getDate()-1);
+  while(saved.has(key(d.getFullYear(),d.getMonth(),d.getDate()))){n++;d.setDate(d.getDate()-1)}return n}
+function cheer(n,total){if(!n)return'这个月还没开张，今天就是第一天';if(n>=20)return'健身房超级常客，超过 99% 的人';if(n>=12)return'这个月已经很能打了';if(n>=5)return'连着去好几天了，真的很棒';return'开了个好头，接着来'}
+
+function render(){
+  const first=new Date(vy,vm,1).getDay(),total=new Date(vy,vm+1,0).getDate();
+  let cnt=0,cells='';
+  for(let i=0;i<first;i++)cells+='<div></div>';
+  for(let d=1;d<=total;d++){const k=key(vy,vm,d),on=saved.has(k);if(on)cnt++;
+    const fut=k>todayK;cells+=`<button class="d${on?' on':''}${k===todayK?' today':''}${fut?' future':''}" data-k="${k}" ${fut?'disabled':''} aria-pressed="${on}" aria-label="${vm+1}月${d}日">${d}</button>`}
+  const isNow=vy===now.getFullYear()&&vm===now.getMonth();
+  const prevTotal=new Date(vy,vm,0).getDate();let prev=0;
+  for(let d=1;d<=prevTotal;d++)if(saved.has(key(vm?vy:vy-1,vm?vm-1:11,d)))prev++;
+  const diff=cnt-prev;
+  const doneToday=saved.has(todayK);
+  $('#app').innerHTML=`
+  <div class="nav"><button id="pv" aria-label="上个月">◀</button><h1>${vy}年${vm+1}月</h1><button id="nx" aria-label="下个月" ${isNow?'disabled':''}>▶</button></div>
+  <div class="hero"><span class="badge">健身打卡</span><p class="tag">${cheer(cnt,total)}</p></div>
+  <div class="card">
+    <div class="big"><b class="num">${cnt}</b><span>天</span></div>
+    <p class="sub">已练 ${cnt}/${total} 天</p>
+    <div class="grid">${cells}</div>
+    <div class="wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+    <div class="stats">
+      <div><b class="num">${streak()}</b><small>连续打卡天数</small></div>
+      <div><b class="num">${diff>0?'+':''}${diff}</b><small>比上个月</small></div>
+    </div>
+    ${isNow?`<button class="go${doneToday?' done':''}" id="go">${doneToday?'今天已打卡 ✓':'今天去练了，打卡！'}</button>`:''}
+  </div>
+  <p class="hint">点日期可以补卡或取消 · 记录存在这个浏览器里</p>`;
+  $('#pv').onclick=()=>{vm--;if(vm<0){vm=11;vy--}render()};
+  $('#nx').onclick=()=>{vm++;if(vm>11){vm=0;vy++}render()};
+  const g=$('#go');if(g)g.onclick=()=>toggle(todayK);
+  for(const b of document.querySelectorAll('.d[data-k]'))b.onclick=()=>{if(!b.disabled)toggle(b.dataset.k)};
+}
+function toggle(k){saved.has(k)?saved.delete(k):saved.add(k);render();save()}
+function save(){
+  try{localStorage.setItem('gymDays',JSON.stringify([...saved]))}catch(e){}
+}
+render();
+}
+</script>
+</body>
+</html>
