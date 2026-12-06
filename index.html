@@ -11,7 +11,7 @@
    PICTURE: 一整月的圆点日历，点亮的就是去过的那天
    COLOUR: 白底 / 夜里深墨底，珊瑚红渐变圆点，淡粉做今天
    TYPE: Red Hat Display 数字 + 系统中文，LAYOUT: 单列，手机优先 */
-:root{color-scheme:light dark;--bg:light-dark(#f6f6f9,#121218);--card:light-dark(#fff,#1d1d26);--ink:light-dark(#1f2433,#eef0f6);--mute:light-dark(#9aa0ad,#7d8292);--red:#ff3b3b;--red2:#ff7a7a;--pink:light-dark(#ffe1e1,#4a2228)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f4,#101010);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#1a1a1a,#ededed);--mute:light-dark(#9a9a9a,#7a7a7a);--red:light-dark(#1a1a1a,#f2f2f2);--red2:light-dark(#4a4a4a,#bdbdbd);--pink:light-dark(#e6e6e6,#333333);--on:light-dark(#fff,#111)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip}
@@ -36,18 +36,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .big span{font-size:22px;font-weight:700}
 .sub{text-align:right;margin:2px 6px 18px;color:var(--mute);font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
-.d{aspect-ratio:1;border-radius:50%;border:2px dashed light-dark(#e1e3ea,#33343f);background:none;display:grid;place-items:center;font-size:clamp(14px,4.4vw,19px);color:var(--mute);transition:transform .15s}
-.d.on{border:0;background:linear-gradient(180deg,var(--red),var(--red2));color:#fff;font-weight:700}
-.d.today:not(.on){border:0;background:var(--pink);color:var(--red);font-weight:700}
+.d{aspect-ratio:1;border-radius:50%;border:2px dashed light-dark(#dedede,#333);background:none;display:grid;place-items:center;font-size:clamp(14px,4.4vw,19px);color:var(--mute);transition:transform .15s}
+.d.on{border:0;background:linear-gradient(180deg,var(--red),var(--red2));color:var(--on);font-weight:700}
+.d.today:not(.on){border:0;background:var(--pink);color:var(--ink);font-weight:700}
 .d:active{transform:scale(.9)}
 .d.future{opacity:.35;cursor:default}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;text-align:center;color:var(--mute);font-size:13px;margin-top:10px}
 .stats{display:grid;grid-template-columns:1fr 1fr;margin-top:22px;border-top:1px solid light-dark(#eee,#2a2b35);padding-top:18px;text-align:center}
 .stats div+div{border-left:1px solid light-dark(#eee,#2a2b35)}
 .stats b{display:block;font-size:34px;line-height:1.1}
-.stats small{color:var(--red);font-weight:700;font-size:14px}
+.stats small{color:var(--mute);font-weight:700;font-size:14px}
 .go{display:block;width:100%;margin-top:18px;height:56px;border:0;border-radius:18px;background:var(--ink);color:var(--bg);font-size:17px;font-weight:700}
-.go.done{background:var(--pink);color:var(--red)}
+.go.done{background:var(--pink);color:var(--ink)}
 .hint{text-align:center;color:var(--mute);font-size:13px;margin-top:12px}
 </style>
 <div class="wrap" id="app"></div>
@@ -81,7 +81,6 @@ function render(){
   const doneToday=saved.has(todayK);
   $('#app').innerHTML=`
   <div class="nav"><button id="pv" aria-label="上个月">◀</button><h1>${vy}年${vm+1}月</h1><button id="nx" aria-label="下个月" ${isNow?'disabled':''}>▶</button></div>
-  <div class="hero"><span class="badge">健身打卡</span><p class="tag">${cheer(cnt,total)}</p></div>
   <div class="card">
     <div class="big"><b class="num">${cnt}</b><span>天</span></div>
     <p class="sub">已练 ${cnt}/${total} 天</p>
